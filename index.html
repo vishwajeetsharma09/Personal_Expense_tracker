@@ -10,10 +10,10 @@
 <body><main class="wrap">
 <div class="top"><div><h1>Personal Expense Tracker</h1><p class="sub">Your expenses, synced with PostgreSQL.</p></div><span class="pill">ChatGPT connected API</span></div>
 <section class="card">
-<h2>Connect your private dashboard</h2>
-<p class="muted">Paste the personal dashboard key provided in your setup notes. The key stays in this browser tab only and is never stored in this project.</p>
-<label for="apiKey">Dashboard API key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Paste API key">
-<div class="actions"><button id="connect">Connect & load expenses</button><button class="secondary" id="disconnect">Disconnect</button></div><p class="status" id="status" aria-live="polite">Not connected.</p>
+<h2>Private dashboard login</h2>
+<p class="muted">Login once on this browser. Your API key stays securely on the backend; this dashboard uses a protected session.</p>
+<label for="loginPassword">Dashboard password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter dashboard password">
+<div class="actions"><button id="connect">Login & load expenses</button><button class="secondary" id="disconnect">Logout</button></div><p class="status" id="status" aria-live="polite">Not connected.</p>
 </section>
 <section class="grid" style="margin-top:14px"><div class="card stat"><small>Today's spending</small><strong id="today">₹—</strong></div><div class="card stat"><small>This month</small><strong id="month">₹—</strong></div><div class="card stat"><small>All-time spending</small><strong id="all">₹—</strong></div></section>
 <section class="card" style="margin-top:14px">
@@ -34,25 +34,38 @@
 <div class="actions"><button type="button" id="voiceSave">Save expense to PostgreSQL</button><button type="button" class="secondary" id="voiceClear">Clear</button></div>
 <p class="status" id="voiceSaveStatus" aria-live="polite"></p>
 </section>
-<section class="layout"><div class="card"><div class="top"><h2>Transactions</h2><button class="secondary" id="export">Export CSV</button></div><div class="filters"><input id="from" type="date" aria-label="From date"><input id="to" type="date" aria-label="To date"><button id="filter">Filter</button><button class="secondary" id="clear">All</button></div><div id="list" class="empty">Connect to load your expenses.</div></div></section>
-<p class="muted" style="font-size:12px;margin-top:18px">Expenses are stored in your Render PostgreSQL database. Add and query expenses through your configured ChatGPT Action; this dashboard is read-only.</p>
+<section class="layout"><div class="card"><div class="top"><h2>Transactions</h2><button class="secondary" id="export">Export CSV</button></div><div class="filters"><input id="from" type="date" aria-label="From date"><input id="to" type="date" aria-label="To date"><button id="filter">Filter</button><button class="secondary" id="clear">All</button></div><div id="list" class="empty">Login to load your expenses.</div></div></section>
+<p class="muted" style="font-size:12px;margin-top:18px">Expenses are stored securely in your Render PostgreSQL database. Your API key never appears in this website.</p>
 </main><script>
 const API='https://personal-expense-tracker-api-3ynb.onrender.com';
-const $=id=>document.getElementById(id);let key='',expenses=[];
+const $=id=>document.getElementById(id);let connected=false,expenses=[];
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n||0));
 function status(s,bad=false){$('status').textContent=s;$('status').className='status'+(bad?' error':'')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function api(path){const r=await fetch(API+path,{headers:{'x-api-key':key}});let data={};try{data=await r.json()}catch{}if(!r.ok)throw Error(data.error||'API request failed ('+r.status+')');return data}
-async function load(){if(!key)throw Error('Enter your API key first.');status('Connecting to PostgreSQL…');const [s,e]=await Promise.all([api('/api/summary'),api('/api/expenses'+query())]);$('today').textContent=money(s.today);$('month').textContent=money(s.this_month);$('all').textContent=money(s.all_time);expenses=e.expenses||[];render();status('Connected. '+expenses.length+' expense records loaded.')}
+async function api(path,options={}){const r=await fetch(API+path,{...options,credentials:'include',headers:{...(options.headers||{})}});let data={};try{data=await r.json()}catch{}if(!r.ok)throw Error(data.error||'API request failed ('+r.status+')');return data}
+async function load(){if(!connected)throw Error('Please login first.');status('Connecting to PostgreSQL…');const [s,e]=await Promise.all([api('/api/summary'),api('/api/expenses'+query())]);$('today').textContent=money(s.today);$('month').textContent=money(s.this_month);$('all').textContent=money(s.all_time);expenses=e.expenses||[];render();status('Connected. '+expenses.length+' expense records loaded.')}
 function query(){const p=new URLSearchParams();if($('from').value)p.set('from',$('from').value);if($('to').value)p.set('to',$('to').value);return p.size?'?'+p.toString():''}
 function render(){$('list').className=expenses.length?'':'empty';$('list').innerHTML=expenses.length?expenses.map(x=>'<div class="expense"><div><strong>'+esc(x.description||x.category)+'</strong><small>'+esc(x.category)+' · '+esc(String(x.date).slice(0,10))+' · '+esc(x.payment||'Other')+'</small></div><span class="amount">'+money(x.amount)+'</span></div>').join(''):'No expenses found for this period.'}
-$('connect').onclick=async()=>{key=$('apiKey').value.trim();try{await load()}catch(e){status(e.message,true)}};
-$('disconnect').onclick=()=>{key='';expenses=[];$('apiKey').value='';$('today').textContent=$('month').textContent=$('all').textContent='₹—';$('list').className='empty';$('list').textContent='Connect to load your expenses.';status('Disconnected.')};
-$('filter').onclick=async()=>{try{if(!key)throw Error('Connect first.');status('Loading filtered expenses…');const e=await api('/api/expenses'+query());expenses=e.expenses||[];render();status(expenses.length+' expense records loaded.')}catch(e){status(e.message,true)}};
-$('clear').onclick=async()=>{$('from').value='';$('to').value='';if(key)try{const e=await api('/api/expenses');expenses=e.expenses||[];render();status(expenses.length+' expense records loaded.')}catch(e){status(e.message,true)}};
+$('connect').onclick=async()=>{
+ const password=$('loginPassword').value;
+ if(!password){status('Enter your dashboard password.',true);return}
+ try{
+  status('Signing in…');
+  await api('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});
+  connected=true;$('loginPassword').value='';await load();
+ }catch(e){connected=false;status(e.message,true)}
+};
+$('disconnect').onclick=async()=>{
+ try{await api('/auth/logout',{method:'POST'})}catch{}
+ connected=false;expenses=[];$('loginPassword').value='';
+ $('today').textContent=$('month').textContent=$('all').textContent='₹—';
+ $('list').className='empty';$('list').textContent='Login to load your expenses.';status('Logged out.')
+};
+$('filter').onclick=async()=>{try{if(!connected)throw Error('Login first.');status('Loading filtered expenses…');const e=await api('/api/expenses'+query());expenses=e.expenses||[];render();status(expenses.length+' expense records loaded.')}catch(e){status(e.message,true)}};
+$('clear').onclick=async()=>{$('from').value='';$('to').value='';if(connected)try{const e=await api('/api/expenses');expenses=e.expenses||[];render();status(expenses.length+' expense records loaded.')}catch(e){status(e.message,true)}};
 $('export').onclick=()=>{const rows=[['Date','Amount','Category','Description','Payment'],...expenses.map(x=>[String(x.date).slice(0,10),x.amount,x.category,x.description,x.payment])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.href=u;a.download='expenses.csv';a.click();URL.revokeObjectURL(u)};
 
-const todayLocal=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+async function restoreSession(){try{const s=await api('/auth/session');connected=!!s.authenticated;if(connected)await load();else status('Please login to continue.')}catch(e){connected=false;status('Please login to continue.')}}\nrestoreSession();\nconst todayLocal=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 $('voiceDate').value=todayLocal();
 function voiceStatus(message,error=false){$('voiceStatus').textContent=message;$('voiceStatus').className='status'+(error?' error':'')}
 function parseVoiceExpense(){
@@ -73,13 +86,13 @@ function parseVoiceExpense(){
 $('voiceParse').onclick=parseVoiceExpense;
 $('voiceClear').onclick=()=>{$('voiceText').value='';$('voiceAmount').value='';$('voiceDescription').value='';$('voiceCategory').value='Food';$('voiceDate').value=todayLocal();$('voicePayment').value='Other';$('voiceSaveStatus').textContent='';voiceStatus('')};
 $('voiceSave').onclick=async()=>{
- if(!key){$('voiceSaveStatus').textContent='पहले ऊपर API key से connect करें।';return}
+ if(!connected){$('voiceSaveStatus').textContent='पहले dashboard में login करें।';return}
  const amount=Number($('voiceAmount').value),category=$('voiceCategory').value,date=$('voiceDate').value;
  const description=$('voiceDescription').value.trim(),payment=$('voicePayment').value;
  if(!(amount>0)||!date){$('voiceSaveStatus').textContent='सही amount और date भरें।';return}
  if(!confirm(money(amount)+' · '+category+' · '+date+'\\nक्या इसे PostgreSQL में save करना है?'))return;
  $('voiceSave').disabled=true;
- try{const r=await fetch(API+'/api/expenses',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key},body:JSON.stringify({amount,category,date,description,payment})});let data={};try{data=await r.json()}catch{}if(!r.ok)throw Error(data.error||'Save failed ('+r.status+')');
+ try{const r=await fetch(API+'/api/expenses',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount,category,date,description,payment})});let data={};try{data=await r.json()}catch{}if(!r.ok)throw Error(data.error||'Save failed ('+r.status+')');
  $('voiceSaveStatus').textContent='Saved successfully · '+money(data.expense.amount)+' · '+data.expense.category;
  $('voiceText').value='';$('voiceAmount').value='';$('voiceDescription').value='';await load();
  }catch(e){$('voiceSaveStatus').textContent=e.message}finally{$('voiceSave').disabled=false}
