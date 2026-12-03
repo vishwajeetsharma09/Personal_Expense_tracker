@@ -2,40 +2,67 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><title>Personal Expense Tracker</title>
+<meta name="theme-color" content="#f5f3ee"><meta name="description" content="A private, elegant personal expense tracker.">
+<title>Personal Expense Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#141f31;--muted:#91a0b7;--line:#26354b;--accent:#7cdbb3;--text:#f4f7fb}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1050px;margin:auto;padding:26px 16px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:26px;margin:0}.sub,.muted{color:var(--muted)}.sub{margin:5px 0 22px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:26px;margin-top:8px}.layout{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}h2{font-size:18px;margin:0 0 15px}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}input,button{font:inherit}input,textarea,select{width:100%;background:#0c1626;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit}textarea{resize:vertical;min-height:72px}button{border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:#092016;font-weight:700;cursor:pointer}.secondary{background:#26354b;color:var(--text)}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.expense{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}.expense:last-child{border:0}.expense strong{display:block}.expense small{color:var(--muted)}.amount{font-weight:700;white-space:nowrap}.empty{color:var(--muted);padding:25px 0;text-align:center}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.filters input{max-width:220px}.status{margin-top:10px;font-size:13px;color:var(--muted)}.status.error{color:#ff9b9b}.pill{display:inline-block;padding:5px 9px;border-radius:99px;background:#203a36;color:var(--accent);font-size:12px}@media(max-width:700px){.grid{grid-template-columns:1fr}.stat strong{font-size:23px}.wrap{padding-top:18px}}
-</style></head>
+:root{color-scheme:light;--canvas:#f5f3ee;--paper:#fffefa;--ink:#202923;--muted:#7b827a;--line:#e8e5dc;--forest:#254b3b;--forest-dark:#19382b;--sage:#e7eee7;--gold:#b58c50;--danger:#a8483f;--shadow:0 16px 44px rgba(38,49,39,.055)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--canvas);color:var(--ink);font:15px 'DM Sans',system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}.wrap{width:min(1160px,calc(100% - 48px));margin:auto;padding:34px 0 64px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:42px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:14px;background:var(--forest);display:grid;place-items:center;color:#fff;font-family:'Playfair Display',serif;font-size:23px}.brand-name{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.brand-caption{font-size:12px;color:var(--muted);margin-top:3px}.top-actions{display:flex;align-items:center;gap:10px}.connection-pill,.eyebrow{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 12px;background:var(--sage);color:var(--forest);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.dot{width:7px;height:7px;border-radius:50%;background:#789b79}.intro{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:28px}.intro h1{font:700 clamp(32px,4vw,48px)/1.12 'Playfair Display',Georgia,serif;letter-spacing:-.025em;margin:12px 0 10px}.intro p{margin:0;color:var(--muted);font-size:15px;max-width:560px;line-height:1.65}.date-note{color:var(--muted);font-size:12px;white-space:nowrap;padding-bottom:7px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}.stat{position:relative;overflow:hidden;min-height:132px}.stat:after{content:"";position:absolute;width:92px;height:92px;border:1px solid #e7e9df;border-radius:50%;right:-28px;top:-30px}.stat small{display:block;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.045em;text-transform:uppercase}.stat strong{display:block;font:700 clamp(23px,2.6vw,30px) 'Playfair Display',Georgia,serif;margin-top:17px;letter-spacing:-.02em}.stat-feature{background:var(--forest);border-color:var(--forest);color:#fff}.stat-feature small{color:#d2dfd5}.stat-feature:after{border-color:rgba(255,255,255,.16)}.workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,.8fr);gap:16px;margin-top:18px;align-items:start}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.section-head h2,.transactions-head h2{font:700 22px 'Playfair Display',Georgia,serif;margin:0}.section-sub{color:var(--muted);font-size:13px;line-height:1.55;margin:7px 0 18px}.mic-button{display:inline-flex;align-items:center;gap:8px;background:var(--sage);color:var(--forest);padding:10px 13px;border:1px solid #dce6dc;border-radius:12px;font-size:12px;font-weight:700}.mic-button:before{content:"";width:8px;height:8px;border-radius:50%;background:#779b7b;box-shadow:0 0 0 4px rgba(119,155,123,.13)}label{display:block;color:#606a60;font-size:12px;font-weight:700;margin:15px 0 7px;letter-spacing:.025em}input,textarea,select,button{font:inherit}input,textarea,select{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 13px;color:var(--ink);font-size:14px;outline:none;transition:border-color .18s,box-shadow .18s}input:focus,textarea:focus,select:focus{border-color:#91a995;box-shadow:0 0 0 3px rgba(91,130,101,.1)}textarea{resize:vertical;min-height:102px;line-height:1.5}textarea::placeholder,input::placeholder{color:#a5aaa1}.voice-box{position:relative}.voice-box textarea{padding-right:15px}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.button{border:0;border-radius:12px;padding:12px 17px;background:var(--forest);color:#fff;font-weight:700;font-size:13px;cursor:pointer;transition:transform .15s,background .15s}.button:hover{background:var(--forest-dark);transform:translateY(-1px)}.button:disabled{opacity:.55;cursor:not-allowed;transform:none}.button-secondary{background:#f0f0e9;color:#354238;border:1px solid #e6e6dc}.button-secondary:hover{background:#e7ebe2}.button-quiet{background:transparent;color:var(--forest);border:1px solid var(--line)}.button-quiet:hover{background:#f7f7f1}.status{margin-top:12px;min-height:18px;color:var(--muted);font-size:12px;line-height:1.5}.status.error{color:var(--danger)}.side-stack{display:grid;gap:16px}.login-card{background:#f0eee7;box-shadow:none}.login-card h2{font:700 19px 'Playfair Display',Georgia,serif;margin:0}.login-card .section-sub{margin-bottom:10px}.login-card .actions{margin-top:12px}.login-card input{background:#fff}.privacy-note{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:11px;line-height:1.55;margin-top:16px}.privacy-note span:first-child{color:var(--gold);font-size:15px}.transactions{margin-top:18px}.transactions-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.filters{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:center;margin-bottom:8px}.filters input{min-width:0}.expense{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 2px;border-bottom:1px solid var(--line)}.expense:last-child{border:0}.expense strong{display:block;font-size:14px;font-weight:700}.expense small{display:block;color:var(--muted);font-size:11px;margin-top:5px}.amount{font-weight:700;font-size:14px;white-space:nowrap;color:var(--forest)}.empty{color:var(--muted);padding:30px 8px;text-align:center;font-size:13px}.footnote{color:#92968e;font-size:11px;text-align:center;margin-top:26px}.divider{height:1px;background:var(--line);margin:17px 0 3px}
+@media(max-width:800px){.wrap{width:min(100% - 32px,620px);padding-top:22px}.topbar{margin-bottom:30px}.intro{display:block}.date-note{padding:0;margin-top:14px}.workspace{grid-template-columns:1fr}.side-stack{grid-row:1}.grid{gap:10px}.stat{padding:17px;min-height:116px}.stat strong{font-size:23px}.card{padding:19px}.filters{grid-template-columns:1fr 1fr}.filters button{width:100%}}
+@media(max-width:480px){.wrap{width:calc(100% - 24px);padding-top:16px}.topbar{margin-bottom:25px}.brand-mark{width:38px;height:38px}.brand-name{font-size:12px}.brand-caption{font-size:10px}.connection-pill{font-size:9px;padding:7px 9px}.intro h1{font-size:34px}.intro p{font-size:13px}.grid{grid-template-columns:1fr;gap:8px}.stat{min-height:0;padding:15px 17px}.stat strong{margin-top:8px;font-size:23px}.stat:after{width:65px;height:65px}.card{border-radius:17px;padding:17px}.section-head h2,.transactions-head h2{font-size:20px}.mic-button{padding:9px 10px;font-size:11px}.field-grid{gap:9px}.filters{gap:7px}.button{padding:11px 13px}.transactions-head{align-items:flex-start}}
+</style>
+</head>
 <body><main class="wrap">
-<div class="top"><div><h1>Personal Expense Tracker</h1><p class="sub">Your expenses, synced with PostgreSQL.</p></div><span class="pill">ChatGPT connected API</span></div>
-<section class="card">
-<h2>Private dashboard login</h2>
-<p class="muted">Login once on this browser. Your API key stays securely on the backend; this dashboard uses a protected session.</p>
-<label for="loginPassword">Dashboard password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter dashboard password">
-<div class="actions"><button id="connect">Login & load expenses</button><button class="secondary" id="disconnect">Logout</button></div><p class="status" id="status" aria-live="polite">Not connected.</p>
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">₹</div><div><div class="brand-name">Ledger & Leaf</div><div class="brand-caption">Personal finance, thoughtfully tracked</div></div></div>
+ <div class="top-actions"><span class="connection-pill"><span class="dot"></span>Private workspace</span></div>
+</header>
+<section class="intro">
+ <div><span class="eyebrow">Your money, in focus</span><h1>Make every rupee<br>count.</h1><p>A calm, clear space to capture daily spending, understand your habits, and stay in control of your finances.</p></div>
+ <div class="date-note">PERSONAL EXPENSE DASHBOARD</div>
 </section>
-<section class="grid" style="margin-top:14px"><div class="card stat"><small>Today's spending</small><strong id="today">₹—</strong></div><div class="card stat"><small>This month</small><strong id="month">₹—</strong></div><div class="card stat"><small>All-time spending</small><strong id="all">₹—</strong></div></section>
-<section class="card" style="margin-top:14px">
-<h2>Voice expense entry · बोलकर खर्च जोड़ें</h2>
-<p class="muted">उदाहरण: “आज 200 रुपये का चिकन खरीदा” या “आज room rent 9200 रुपये दिया”। Save करने से पहले details जाँचें।</p>
-<label for="voiceText">बोलें या लिखें</label>
-<textarea id="voiceText" rows="3" placeholder="आज 200 रुपये का चिकन खरीदा"></textarea>
-<div class="actions"><button type="button" id="voiceStart">🎙️ Speak</button><button type="button" class="secondary" id="voiceParse">Details निकालें</button><span class="status" id="voiceStatus" aria-live="polite"></span></div>
-<div class="row">
-<div><label for="voiceAmount">Amount (₹)</label><input id="voiceAmount" type="number" min="0.01" step="0.01" placeholder="200"></div>
-<div><label for="voiceCategory">Category</label><select id="voiceCategory"><option>Food</option><option>Room Rent</option><option>Travel</option><option>Groceries</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Other</option></select></div>
-</div>
-<div class="row">
-<div><label for="voiceDate">Date</label><input id="voiceDate" type="date"></div>
-<div><label for="voicePayment">Payment</label><select id="voicePayment"><option>Other</option><option>UPI</option><option>Cash</option><option>Card</option><option>Bank</option></select></div>
-</div>
-<label for="voiceDescription">Description</label><input id="voiceDescription" maxlength="300" placeholder="Chicken, rent, groceries...">
-<div class="actions"><button type="button" id="voiceSave">Save expense to PostgreSQL</button><button type="button" class="secondary" id="voiceClear">Clear</button></div>
-<p class="status" id="voiceSaveStatus" aria-live="polite"></p>
+<section class="grid" aria-label="Spending summary">
+ <div class="card stat stat-feature"><small>Today's spending</small><strong id="today">₹—</strong></div>
+ <div class="card stat"><small>This month</small><strong id="month">₹—</strong></div>
+ <div class="card stat"><small>All-time spending</small><strong id="all">₹—</strong></div>
 </section>
-<section class="layout"><div class="card"><div class="top"><h2>Transactions</h2><button class="secondary" id="export">Export CSV</button></div><div class="filters"><input id="from" type="date" aria-label="From date"><input id="to" type="date" aria-label="To date"><button id="filter">Filter</button><button class="secondary" id="clear">All</button></div><div id="list" class="empty">Login to load your expenses.</div></div></section>
-<p class="muted" style="font-size:12px;margin-top:18px">Expenses are stored securely in your Render PostgreSQL database. Your API key never appears in this website.</p>
+<section class="workspace">
+ <div class="card">
+  <div class="section-head"><h2>Quick add</h2><button type="button" class="mic-button" id="voiceStart" aria-label="Start voice entry">Speak an expense</button></div>
+  <p class="section-sub">Say what you spent, or type it below. Review the details before saving.</p>
+  <label for="voiceText">Expense details</label>
+  <div class="voice-box"><textarea id="voiceText" rows="3" placeholder="Example: 200 rupees for lunch today"></textarea></div>
+  <div class="actions"><button type="button" class="button button-secondary" id="voiceParse">Detect details</button><span class="status" id="voiceStatus" aria-live="polite"></span></div>
+  <div class="divider"></div>
+  <div class="field-grid">
+   <div><label for="voiceAmount">Amount (₹)</label><input id="voiceAmount" type="number" min="0.01" step="0.01" placeholder="0.00"></div>
+   <div><label for="voiceCategory">Category</label><select id="voiceCategory"><option>Food</option><option>Room Rent</option><option>Travel</option><option>Groceries</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Other</option></select></div>
+   <div><label for="voiceDate">Date</label><input id="voiceDate" type="date"></div>
+   <div><label for="voicePayment">Payment method</label><select id="voicePayment"><option>Other</option><option>UPI</option><option>Cash</option><option>Card</option><option>Bank</option></select></div>
+  </div>
+  <label for="voiceDescription">Short description</label><input id="voiceDescription" maxlength="300" placeholder="Lunch, rent, groceries...">
+  <div class="actions"><button type="button" class="button" id="voiceSave">Save expense</button><button type="button" class="button button-quiet" id="voiceClear">Clear fields</button></div>
+  <p class="status" id="voiceSaveStatus" aria-live="polite"></p>
+ </div>
+ <aside class="side-stack">
+  <section class="card login-card">
+   <h2>Private access</h2><p class="section-sub">Sign in to securely load and manage your expense records.</p>
+   <label for="loginPassword">Dashboard password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password">
+   <div class="actions"><button class="button" id="connect">Login & load</button><button class="button button-secondary" id="disconnect">Logout</button></div>
+   <p class="status" id="status" aria-live="polite">Not connected.</p>
+   <div class="privacy-note"><span>✦</span><span>Your session is protected by the backend. Your API key is never stored in this page.</span></div>
+  </section>
+  <section class="card"><span class="eyebrow">A simple habit</span><h2 style="font:700 20px 'Playfair Display',Georgia,serif;margin:13px 0 8px">Track it as it happens.</h2><p class="section-sub" style="margin:0">Small, consistent entries make your monthly spending easier to understand.</p></section>
+ </aside>
+</section>
+<section class="card transactions">
+ <div class="transactions-head"><div><span class="eyebrow">Your activity</span><h2 style="margin-top:9px">Transactions</h2></div><button class="button button-secondary" id="export">Export CSV</button></div>
+ <div class="filters"><input id="from" type="date" aria-label="From date"><input id="to" type="date" aria-label="To date"><button class="button button-secondary" id="filter">Apply filter</button><button class="button button-quiet" id="clear">Clear</button></div>
+ <div id="list" class="empty">Log in to view your transactions.</div>
+</section>
+<p class="footnote">Your records are stored in your private PostgreSQL database.</p>
 </main><script>
 const API='https://personal-expense-tracker-api-3ynb.onrender.com';
 const $=id=>document.getElementById(id);let connected=false,expenses=[];
@@ -71,7 +98,7 @@ const todayLocal=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezo
 $('voiceDate').value=todayLocal();
 function voiceStatus(message,error=false){$('voiceStatus').textContent=message;$('voiceStatus').className='status'+(error?' error':'')}
 function parseVoiceExpense(){
- const t=$('voiceText').value.trim();if(!t){voiceStatus('पहले बोलें या लिखें।',true);return}
+ const t=$('voiceText').value.trim();if(!t){voiceStatus('Enter or speak an expense first.',true);return}
  const m=t.match(/(?:₹|rs\.?\s*|inr\s*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
  $('voiceAmount').value=m?m[1].replace(/,/g,''):'';
  const s=t.toLowerCase();let c='Other';
@@ -83,15 +110,15 @@ function parseVoiceExpense(){
  else if(/electricity|बिजली|bill|recharge|internet/.test(s))c='Bills';
  else if(/medicine|doctor|hospital|दवाई|दवा/.test(s))c='Health';
  $('voiceCategory').value=c;$('voiceDescription').value=t.slice(0,300);
- voiceStatus(m?'Details अनुमानित हैं—save से पहले जाँचें।':'Amount नहीं मिला; manually भरें।');
+ voiceStatus(m?'Details detected. Review them before saving.':'Amount not detected. Enter it manually.');
 }
 $('voiceParse').onclick=parseVoiceExpense;
 $('voiceClear').onclick=()=>{$('voiceText').value='';$('voiceAmount').value='';$('voiceDescription').value='';$('voiceCategory').value='Food';$('voiceDate').value=todayLocal();$('voicePayment').value='Other';$('voiceSaveStatus').textContent='';voiceStatus('')};
 $('voiceSave').onclick=async()=>{
- if(!connected){$('voiceSaveStatus').textContent='पहले dashboard में login करें।';return}
+ if(!connected){$('voiceSaveStatus').textContent='Please log in before saving an expense.';return}
  const amount=Number($('voiceAmount').value),category=$('voiceCategory').value,date=$('voiceDate').value;
  const description=$('voiceDescription').value.trim(),payment=$('voicePayment').value;
- if(!(amount>0)||!date){$('voiceSaveStatus').textContent='सही amount और date भरें।';return}
+ if(!(amount>0)||!date){$('voiceSaveStatus').textContent='Enter a valid amount and date.';return}
 
  const saveButton=$('voiceSave');
  saveButton.disabled=true;saveButton.textContent='Saving…';
@@ -114,6 +141,6 @@ $('voiceSave').onclick=async()=>{
  }
 };
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(Speech){const rec=new Speech();rec.lang='hi-IN';rec.interimResults=false;rec.maxAlternatives=1;$('voiceStart').onclick=()=>{try{rec.start();voiceStatus('सुन रहा हूँ…')}catch(e){voiceStatus('Mic busy है; फिर try करें।',true)}};rec.onresult=e=>{$('voiceText').value=e.results[0][0].transcript;parseVoiceExpense()};rec.onerror=e=>voiceStatus('Voice error: '+e.error+'. Text लिख सकते हैं।',true)}
-else{$('voiceStart').disabled=true;voiceStatus('इस browser में speech recognition नहीं है; text लिखें।')}
+if(Speech){const rec=new Speech();rec.lang='hi-IN';rec.interimResults=false;rec.maxAlternatives=1;$('voiceStart').onclick=()=>{try{rec.start();voiceStatus('Listening…')}catch(e){voiceStatus('Microphone is busy. Try again.',true)}};rec.onresult=e=>{$('voiceText').value=e.results[0][0].transcript;parseVoiceExpense()};rec.onerror=e=>voiceStatus('Voice error: '+e.error+'. You can type instead.',true)}
+else{$('voiceStart').disabled=true;voiceStatus('Speech recognition is unavailable in this browser. You can type instead.')}
 </script></body></html>
