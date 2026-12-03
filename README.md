@@ -1,6 +1,6 @@
 # Personal Expense Tracker
 
-A private expense tracker with a PostgreSQL database, a read-only web dashboard, and a ChatGPT Custom GPT Action API.
+A private expense tracker with a PostgreSQL database, a write-enabled web dashboard with voice-assisted entry, and a ChatGPT Custom GPT Action API.
 
 ## Live services
 
@@ -15,7 +15,7 @@ A private expense tracker with a PostgreSQL database, a read-only web dashboard,
 - Record expenses from natural language using a ChatGPT Action.
 - Query expenses by date range and category.
 - Daily, current-month, and all-time totals.
-- PostgreSQL persistence; the website is read-only and does not create local-only entries.
+- PostgreSQL persistence from both the authenticated dashboard and the ChatGPT Action API.
 - CSV export from the dashboard.
 
 ## Categories and payment methods
@@ -42,7 +42,7 @@ Suggested GPT instructions:
 
 ## Dashboard
 
-Open the dashboard URL, paste the API key, and tap **Connect & load expenses**. The dashboard only reads the database; expense creation is intended to happen through ChatGPT. The API key is kept in the current browser tab and is not embedded in the published website source.
+Open the dashboard URL and sign in with the dashboard password configured as `APP_PASSWORD` on the API service. After login, the dashboard loads totals and transactions from PostgreSQL. Use **Voice expense entry** to speak or type a description, review the amount/category/date/payment fields, and tap **Save expense to PostgreSQL**. The dashboard sends the expense to `POST /api/expenses`; a successful save is confirmed by the API response and the dashboard refreshes the totals and transaction list. The session is stored in a secure, HTTP-only cookie. Do not paste database credentials or API keys into the dashboard.
 
 ## API
 
