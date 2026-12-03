@@ -72,10 +72,10 @@ $('voiceDate').value=todayLocal();
 function voiceStatus(message,error=false){$('voiceStatus').textContent=message;$('voiceStatus').className='status'+(error?' error':'')}
 function parseVoiceExpense(){
  const t=$('voiceText').value.trim();if(!t){voiceStatus('पहले बोलें या लिखें।',true);return}
- const m=t.match(/(?:₹|rs\\.?\\s*|inr\\s*)?([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/i);
+ const m=t.match(/(?:₹|rs\.?\s*|inr\s*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
  $('voiceAmount').value=m?m[1].replace(/,/g,''):'';
  const s=t.toLowerCase();let c='Other';
- if(/room\\s*rent|rent|किराया|मकान/.test(s))c='Room Rent';
+ if(/room\s*rent|rent|किराया|मकान/.test(s))c='Room Rent';
  else if(/chicken|paneer|food|lunch|dinner|breakfast|restaurant|दूध|दाल|खाना|चिकन|पनीर|नाश्ता/.test(s))c='Food';
  else if(/grocery|groceries|सब्जी|किराना|राशन/.test(s))c='Groceries';
  else if(/uber|ola|auto|cab|petrol|fuel|travel|bus|train|यात्रा|पेट्रोल/.test(s))c='Travel';
@@ -92,12 +92,26 @@ $('voiceSave').onclick=async()=>{
  const amount=Number($('voiceAmount').value),category=$('voiceCategory').value,date=$('voiceDate').value;
  const description=$('voiceDescription').value.trim(),payment=$('voicePayment').value;
  if(!(amount>0)||!date){$('voiceSaveStatus').textContent='सही amount और date भरें।';return}
- if(!confirm(money(amount)+' · '+category+' · '+date+'\\nक्या इसे PostgreSQL में save करना है?'))return;
- $('voiceSave').disabled=true;
- try{const r=await fetch(API+'/api/expenses',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount,category,date,description,payment})});let data={};try{data=await r.json()}catch{}if(!r.ok)throw Error(data.error||'Save failed ('+r.status+')');
- $('voiceSaveStatus').textContent='Saved successfully · '+money(data.expense.amount)+' · '+data.expense.category;
- $('voiceText').value='';$('voiceAmount').value='';$('voiceDescription').value='';await load();
- }catch(e){$('voiceSaveStatus').textContent=e.message}finally{$('voiceSave').disabled=false}
+
+ const saveButton=$('voiceSave');
+ saveButton.disabled=true;saveButton.textContent='Saving…';
+ $('voiceSaveStatus').className='status';
+ $('voiceSaveStatus').textContent='Saving expense to PostgreSQL…';
+ try{
+  const r=await fetch(API+'/api/expenses',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount,category,date,description,payment})});
+  let data={};try{data=await r.json()}catch{}
+  if(!r.ok)throw Error(data.error||'Save failed ('+r.status+')');
+  if(!data.success||!data.expense)throw Error('Server response did not confirm that the expense was saved.');
+  $('voiceSaveStatus').textContent='Saved successfully · '+money(data.expense.amount)+' · '+data.expense.category+' · '+String(data.expense.date).slice(0,10);
+  $('voiceText').value='';$('voiceAmount').value='';$('voiceDescription').value='';
+  try{await load();$('voiceSaveStatus').textContent+=' · Dashboard refreshed.'}
+  catch(refreshError){$('voiceSaveStatus').textContent+=' · Saved, but dashboard refresh failed: '+refreshError.message}
+ }catch(e){
+  $('voiceSaveStatus').className='status error';
+  $('voiceSaveStatus').textContent='Save failed: '+e.message;
+ }finally{
+  saveButton.disabled=false;saveButton.textContent='Save expense to PostgreSQL';
+ }
 };
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(Speech){const rec=new Speech();rec.lang='hi-IN';rec.interimResults=false;rec.maxAlternatives=1;$('voiceStart').onclick=()=>{try{rec.start();voiceStatus('सुन रहा हूँ…')}catch(e){voiceStatus('Mic busy है; फिर try करें।',true)}};rec.onresult=e=>{$('voiceText').value=e.results[0][0].transcript;parseVoiceExpense()};rec.onerror=e=>voiceStatus('Voice error: '+e.error+'. Text लिख सकते हैं।',true)}
