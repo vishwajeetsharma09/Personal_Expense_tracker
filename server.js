@@ -5,20 +5,69 @@ const { Pool } = require('pg');
 
 const app = express();
 app.use(helmet());
-app.use(cors({ origin: (process.env.ALLOWED_ORIGIN || '').split(',').filter(Boolean) }));
+const allowedOrigins = (process.env.ALLOWED_ORIGIN || '').split(',').map(x => x.trim()).filter(Boolean);
+app.use(cors({ origin: allowedOrigins, credentials: true, allowedHeaders: ['Content-Type', 'x-api-key'] }));
 app.use(express.json({ limit: '32kb' }));
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('localhost') ? { rejectUnauthorized: false } : false });
 const categories = ['Food','Room Rent','Travel','Groceries','Shopping','Bills','Health','Other'];
 const payments = ['UPI','Cash','Card','Bank','Other'];
 
+const crypto = require('crypto');
+const SESSION_COOKIE = 'expense_session';
+const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
+function safeEqual(a,b) {
+  const x=Buffer.from(String(a||'')), y=Buffer.from(String(b||''));
+  return x.length===y.length && crypto.timingSafeEqual(x,y);
+}
+function cookieValue(req,name) {
+  const raw=req.headers.cookie||'';
+  for (const part of raw.split(';')) {
+    const i=part.indexOf('=');
+    if(i>0 && part.slice(0,i).trim()===name) return decodeURIComponent(part.slice(i+1).trim());
+  }
+  return '';
+}
+function signSession(payload) {
+  const body=Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig=crypto.createHmac('sha256',process.env.SESSION_SECRET).update(body).digest('base64url');
+  return body+'.'+sig;
+}
+function validSession(req) {
+  try {
+    if(!process.env.SESSION_SECRET) return false;
+    const token=cookieValue(req,SESSION_COOKIE), parts=token.split('.');
+    if(parts.length!==2) return false;
+    const expected=crypto.createHmac('sha256',process.env.SESSION_SECRET).update(parts[0]).digest('base64url');
+    if(!safeEqual(parts[1],expected)) return false;
+    const payload=JSON.parse(Buffer.from(parts[0],'base64url').toString('utf8'));
+    return payload.exp>Date.now();
+  } catch { return false; }
+}
+function requireSameOrigin(req,res,next) {
+  const origin=req.get('origin');
+  if(!origin || !allowedOrigins.includes(origin)) return res.status(403).json({error:'Origin not allowed'});
+  next();
+}
+app.post('/auth/login', requireSameOrigin, (req,res) => {
+  const password=process.env.APP_PASSWORD;
+  if(!password || !process.env.SESSION_SECRET) return res.status(503).json({error:'Dashboard login is not configured'});
+  if(!safeEqual(req.body && req.body.password,password)) return res.status(401).json({error:'Incorrect dashboard password'});
+  const token=signSession({exp:Date.now()+SESSION_MS});
+  res.cookie(SESSION_COOKIE,token,{httpOnly:true,secure:true,sameSite:'none',maxAge:SESSION_MS,path:'/'});
+  res.json({success:true,expiresInDays:30});
+});
+app.get('/auth/session',(req,res)=>res.json({authenticated:validSession(req)}));
+app.post('/auth/logout',requireSameOrigin,(req,res)=>{
+  res.clearCookie(SESSION_COOKIE,{httpOnly:true,secure:true,sameSite:'none',path:'/'});
+  res.json({success:true});
+});
 function auth(req,res,next) {
+  if(validSession(req)) return next();
   const expected = process.env.API_KEY;
   if (!expected) return res.status(503).json({ error: 'API key is not configured' });
   const supplied = (req.get('x-api-key') || '').trim();
-  if (supplied.length !== expected.length || !require('crypto').timingSafeEqual(Buffer.from(supplied), Buffer.from(expected))) {
-    return res.status(401).json({ error: 'Unauthorized' });
-  }
+  if (!safeEqual(supplied,expected)) return res.status(401).json({ error: 'Unauthorized' });
   next();
 }
 function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)); }
