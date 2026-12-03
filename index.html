@@ -114,16 +114,13 @@ function parseVoiceExpense(){
 }
 $('voiceParse').onclick=parseVoiceExpense;
 $('voiceClear').onclick=()=>{$('voiceText').value='';$('voiceAmount').value='';$('voiceDescription').value='';$('voiceCategory').value='Food';$('voiceDate').value=todayLocal();$('voicePayment').value='Other';$('voiceSaveStatus').textContent='';voiceStatus('')};
-$('voiceSave').onclick=async()=>{
- if(!connected){$('voiceSaveStatus').textContent='Please log in before saving an expense.';return}
+async function saveVoiceExpense(auto=false){
+ if(!connected){$('voiceSaveStatus').className='status error';$('voiceSaveStatus').textContent=auto?'Voice details are ready. Log in to save them automatically.':'Please log in before saving an expense.';return false}
  const amount=Number($('voiceAmount').value),category=$('voiceCategory').value,date=$('voiceDate').value;
  const description=$('voiceDescription').value.trim(),payment=$('voicePayment').value;
- if(!(amount>0)||!date){$('voiceSaveStatus').textContent='Enter a valid amount and date.';return}
-
- const saveButton=$('voiceSave');
- saveButton.disabled=true;saveButton.textContent='Saving…';
- $('voiceSaveStatus').className='status';
- $('voiceSaveStatus').textContent='Saving expense to PostgreSQL…';
+ if(!(amount>0)||!date||!category||category==='Other'&&!description){$('voiceSaveStatus').className='status error';$('voiceSaveStatus').textContent='Cannot auto-save: amount, date, or category needs clarification.';return false}
+ const saveButton=$('voiceSave');if(saveButton.disabled)return false;
+ saveButton.disabled=true;saveButton.textContent='Saving…';$('voiceSaveStatus').className='status';$('voiceSaveStatus').textContent=auto?'Saving voice expense to PostgreSQL…':'Saving expense to PostgreSQL…';
  try{
   const r=await fetch(API+'/api/expenses',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount,category,date,description,payment})});
   let data={};try{data=await r.json()}catch{}
@@ -131,16 +128,13 @@ $('voiceSave').onclick=async()=>{
   if(!data.success||!data.expense)throw Error('Server response did not confirm that the expense was saved.');
   $('voiceSaveStatus').textContent='Saved successfully · '+money(data.expense.amount)+' · '+data.expense.category+' · '+String(data.expense.date).slice(0,10);
   $('voiceText').value='';$('voiceAmount').value='';$('voiceDescription').value='';
-  try{await load();$('voiceSaveStatus').textContent+=' · Dashboard refreshed.'}
-  catch(refreshError){$('voiceSaveStatus').textContent+=' · Saved, but dashboard refresh failed: '+refreshError.message}
- }catch(e){
-  $('voiceSaveStatus').className='status error';
-  $('voiceSaveStatus').textContent='Save failed: '+e.message;
- }finally{
-  saveButton.disabled=false;saveButton.textContent='Save expense to PostgreSQL';
- }
-};
+  try{await load();$('voiceSaveStatus').textContent+=' · Dashboard refreshed.'}catch(refreshError){$('voiceSaveStatus').textContent+=' · Saved, but dashboard refresh failed: '+refreshError.message}
+  return true;
+ }catch(e){$('voiceSaveStatus').className='status error';$('voiceSaveStatus').textContent='Save failed: '+e.message;return false}
+ finally{saveButton.disabled=false;saveButton.textContent='Save expense'}
+}
+$('voiceSave').onclick=()=>saveVoiceExpense(false);
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(Speech){const rec=new Speech();rec.lang='hi-IN';rec.interimResults=false;rec.maxAlternatives=1;$('voiceStart').onclick=()=>{try{rec.start();voiceStatus('Listening…')}catch(e){voiceStatus('Microphone is busy. Try again.',true)}};rec.onresult=e=>{$('voiceText').value=e.results[0][0].transcript;parseVoiceExpense()};rec.onerror=e=>voiceStatus('Voice error: '+e.error+'. You can type instead.',true)}
+if(Speech){const rec=new Speech();rec.lang='hi-IN';rec.interimResults=false;rec.maxAlternatives=1;$('voiceStart').onclick=()=>{try{rec.start();voiceStatus('Listening…')}catch(e){voiceStatus('Microphone is busy. Try again.',true)}};rec.onresult=async e=>{$('voiceText').value=e.results[0][0].transcript;parseVoiceExpense();const amount=Number($('voiceAmount').value),category=$('voiceCategory').value;if(amount>0&&category&&category!=='Other'){voiceStatus('Expense recognized. Saving automatically…');await saveVoiceExpense(true)}else{voiceStatus('Could not confidently identify the expense. Review the details before saving.',true)}};rec.onerror=e=>voiceStatus('Voice error: '+e.error+'. You can type instead.',true)}
 else{$('voiceStart').disabled=true;voiceStatus('Speech recognition is unavailable in this browser. You can type instead.')}
 </script></body></html>
