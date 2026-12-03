@@ -104,13 +104,13 @@ function parseVoiceExpense(){
  const s=t.toLowerCase();let c='Other';
  if(/room\s*rent|rent|किराया|मकान/.test(s))c='Room Rent';
  else if(/chicken|paneer|food|lunch|dinner|breakfast|restaurant|दूध|दाल|खाना|चिकन|पनीर|नाश्ता/.test(s))c='Food';
- else if(/grocery|groceries|सब्जी|किराना|राशन/.test(s))c='Groceries';
+ else if(/grocery|groceries|vegetable|veggies|sabji|sabzi|subzi|kirana|ration|सब्जी|सब्ज़ी|किराना|राशन/.test(s))c='Groceries';
  else if(/uber|ola|auto|cab|petrol|fuel|travel|bus|train|यात्रा|पेट्रोल/.test(s))c='Travel';
  else if(/shopping|shirt|shoes|खरीदारी/.test(s))c='Shopping';
  else if(/electricity|बिजली|bill|recharge|internet/.test(s))c='Bills';
  else if(/medicine|doctor|hospital|दवाई|दवा/.test(s))c='Health';
  $('voiceCategory').value=c;$('voiceDescription').value=t.slice(0,300);
- voiceStatus(m?'Details detected. Review them before saving.':'Amount not detected. Enter it manually.');
+ voiceStatus(m?'Details detected. Voice entries save automatically after recognition.':'Amount not detected. Enter it manually.');
 }
 $('voiceParse').onclick=parseVoiceExpense;
 $('voiceClear').onclick=()=>{$('voiceText').value='';$('voiceAmount').value='';$('voiceDescription').value='';$('voiceCategory').value='Food';$('voiceDate').value=todayLocal();$('voicePayment').value='Other';$('voiceSaveStatus').textContent='';voiceStatus('')};
@@ -135,6 +135,6 @@ async function saveVoiceExpense(auto=false){
 }
 $('voiceSave').onclick=()=>saveVoiceExpense(false);
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(Speech){const rec=new Speech();rec.lang='hi-IN';rec.interimResults=false;rec.maxAlternatives=1;$('voiceStart').onclick=()=>{try{rec.start();voiceStatus('Listening…')}catch(e){voiceStatus('Microphone is busy. Try again.',true)}};rec.onresult=async e=>{$('voiceText').value=e.results[0][0].transcript;parseVoiceExpense();const amount=Number($('voiceAmount').value),category=$('voiceCategory').value;if(amount>0&&category&&category!=='Other'){voiceStatus('Expense recognized. Saving automatically…');await saveVoiceExpense(true)}else{voiceStatus('Could not confidently identify the expense. Review the details before saving.',true)}};rec.onerror=e=>voiceStatus('Voice error: '+e.error+'. You can type instead.',true)}
+if(Speech){const rec=new Speech();rec.lang='hi-IN';rec.interimResults=false;rec.maxAlternatives=1;$('voiceStart').onclick=()=>{try{rec.start();voiceStatus('Listening…')}catch(e){voiceStatus('Microphone is busy. Try again.',true)}};rec.onresult=async e=>{$('voiceText').value=e.results[0][0].transcript;parseVoiceExpense();const amount=Number($('voiceAmount').value),category=$('voiceCategory').value,description=$('voiceDescription').value.trim();if(amount>0&&category&&description){voiceStatus('Expense recognized. Saving automatically…');await saveVoiceExpense(true)}else{voiceStatus('Could not identify a valid amount or description. Review the details before saving.',true)}};rec.onerror=e=>voiceStatus('Voice error: '+e.error+'. You can type instead.',true)}
 else{$('voiceStart').disabled=true;voiceStatus('Speech recognition is unavailable in this browser. You can type instead.')}
 </script></body></html>
