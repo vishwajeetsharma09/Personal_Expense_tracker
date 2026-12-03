@@ -21,7 +21,7 @@ function auth(req,res,next) {
   }
   next();
 }
-function validDate(s) { return /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)); }
+function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)); }
 
 app.get('/health', async (_req,res) => {
   try { await pool.query('SELECT 1'); res.json({ok:true,database:'connected'}); }
