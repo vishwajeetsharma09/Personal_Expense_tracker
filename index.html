@@ -65,7 +65,9 @@ $('filter').onclick=async()=>{try{if(!connected)throw Error('Login first.');stat
 $('clear').onclick=async()=>{$('from').value='';$('to').value='';if(connected)try{const e=await api('/api/expenses');expenses=e.expenses||[];render();status(expenses.length+' expense records loaded.')}catch(e){status(e.message,true)}};
 $('export').onclick=()=>{const rows=[['Date','Amount','Category','Description','Payment'],...expenses.map(x=>[String(x.date).slice(0,10),x.amount,x.category,x.description,x.payment])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.href=u;a.download='expenses.csv';a.click();URL.revokeObjectURL(u)};
 
-async function restoreSession(){try{const s=await api('/auth/session');connected=!!s.authenticated;if(connected)await load();else status('Please login to continue.')}catch(e){connected=false;status('Please login to continue.')}}\nrestoreSession();\nconst todayLocal=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+async function restoreSession(){try{const s=await api('/auth/session');connected=!!s.authenticated;if(connected)await load();else status('Please login to continue.')}catch(e){connected=false;status('Please login to continue.')}}
+restoreSession();
+const todayLocal=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 $('voiceDate').value=todayLocal();
 function voiceStatus(message,error=false){$('voiceStatus').textContent=message;$('voiceStatus').className='status'+(error?' error':'')}
 function parseVoiceExpense(){
