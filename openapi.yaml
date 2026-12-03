@@ -1,0 +1,112 @@
+openapi: 3.1.0
+info:
+  title: Personal Expense Tracker API
+  version: 1.0.0
+  description: Private personal expense API. Use addExpense to record an expense and listExpenses or getExpenseSummary to retrieve records and totals. Ask the user to clarify missing amount, category, or date before saving.
+servers:
+  - url: https://personal-expense-tracker-api-3ynb.onrender.com
+security:
+  - ApiKeyAuth: []
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+  schemas:
+    Expense:
+      type: object
+      required: [amount, category, date]
+      properties:
+        amount: { type: number, exclusiveMinimum: 0, description: Expense amount in INR }
+        category:
+          type: string
+          enum: [Food, Room Rent, Travel, Groceries, Shopping, Bills, Health, Other]
+        description: { type: string, maxLength: 300 }
+        date: { type: string, format: date, description: Local expense date in YYYY-MM-DD format }
+        payment: { type: string, enum: [UPI, Cash, Card, Bank, Other], default: Other }
+paths:
+  /api/expenses:
+    get:
+      operationId: listExpenses
+      summary: List saved expenses
+      parameters:
+        - in: query
+          name: from
+          schema: { type: string, format: date }
+          description: Include expenses on or after this date.
+        - in: query
+          name: to
+          schema: { type: string, format: date }
+          description: Include expenses on or before this date.
+        - in: query
+          name: category
+          schema: { type: string }
+      responses:
+        '200':
+          description: Expenses, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  expenses:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        amount: { type: number }
+                        category: { type: string }
+                        description: { type: string }
+                        date: { type: string, format: date }
+                        payment: { type: string }
+                        created_at: { type: string, format: date-time }
+    post:
+      operationId: addExpense
+      summary: Save one expense to PostgreSQL
+      description: Save only after amount, category, and date are known. Do not invent missing details.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Expense'
+      responses:
+        '201':
+          description: Expense saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  expense: { type: object }
+        '400': { description: Invalid expense details }
+        '401': { description: Invalid API key }
+    options:
+      operationId: corsPreflightExpenses
+      responses:
+        '204': { description: Preflight response }
+  /api/summary:
+    get:
+      operationId: getExpenseSummary
+      summary: Get today's, this month's, and all-time spending totals
+      responses:
+        '200':
+          description: Spending totals in INR and monthly category totals
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  today: { type: number }
+                  this_month: { type: number }
+                  all_time: { type: number }
+                  byCategory:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        category: { type: string }
+                        total: { type: number }
