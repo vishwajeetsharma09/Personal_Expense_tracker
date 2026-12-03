@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#101827"><title>Personal Expense Tracker</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#141f31;--muted:#91a0b7;--line:#26354b;--accent:#7cdbb3;--text:#f4f7fb}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1050px;margin:auto;padding:26px 16px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:26px;margin:0}.sub,.muted{color:var(--muted)}.sub{margin:5px 0 22px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:26px;margin-top:8px}.layout{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}h2{font-size:18px;margin:0 0 15px}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}input,button{font:inherit}input{width:100%;background:#0c1626;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text)}button{border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:#092016;font-weight:700;cursor:pointer}.secondary{background:#26354b;color:var(--text)}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.expense{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}.expense:last-child{border:0}.expense strong{display:block}.expense small{color:var(--muted)}.amount{font-weight:700;white-space:nowrap}.empty{color:var(--muted);padding:25px 0;text-align:center}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.filters input{max-width:220px}.status{margin-top:10px;font-size:13px;color:var(--muted)}.status.error{color:#ff9b9b}.pill{display:inline-block;padding:5px 9px;border-radius:99px;background:#203a36;color:var(--accent);font-size:12px}@media(max-width:700px){.grid{grid-template-columns:1fr}.stat strong{font-size:23px}.wrap{padding-top:18px}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1050px;margin:auto;padding:26px 16px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:26px;margin:0}.sub,.muted{color:var(--muted)}.sub{margin:5px 0 22px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:26px;margin-top:8px}.layout{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}h2{font-size:18px;margin:0 0 15px}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}input,button{font:inherit}input,textarea,select{width:100%;background:#0c1626;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit}textarea{resize:vertical;min-height:72px}button{border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:#092016;font-weight:700;cursor:pointer}.secondary{background:#26354b;color:var(--text)}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.expense{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}.expense:last-child{border:0}.expense strong{display:block}.expense small{color:var(--muted)}.amount{font-weight:700;white-space:nowrap}.empty{color:var(--muted);padding:25px 0;text-align:center}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.filters input{max-width:220px}.status{margin-top:10px;font-size:13px;color:var(--muted)}.status.error{color:#ff9b9b}.pill{display:inline-block;padding:5px 9px;border-radius:99px;background:#203a36;color:var(--accent);font-size:12px}@media(max-width:700px){.grid{grid-template-columns:1fr}.stat strong{font-size:23px}.wrap{padding-top:18px}}
 </style></head>
 <body><main class="wrap">
 <div class="top"><div><h1>Personal Expense Tracker</h1><p class="sub">Your expenses, synced with PostgreSQL.</p></div><span class="pill">ChatGPT connected API</span></div>
@@ -16,6 +16,24 @@
 <div class="actions"><button id="connect">Connect & load expenses</button><button class="secondary" id="disconnect">Disconnect</button></div><p class="status" id="status" aria-live="polite">Not connected.</p>
 </section>
 <section class="grid" style="margin-top:14px"><div class="card stat"><small>Today's spending</small><strong id="today">₹—</strong></div><div class="card stat"><small>This month</small><strong id="month">₹—</strong></div><div class="card stat"><small>All-time spending</small><strong id="all">₹—</strong></div></section>
+<section class="card" style="margin-top:14px">
+<h2>Voice expense entry · बोलकर खर्च जोड़ें</h2>
+<p class="muted">उदाहरण: “आज 200 रुपये का चिकन खरीदा” या “आज room rent 9200 रुपये दिया”। Save करने से पहले details जाँचें।</p>
+<label for="voiceText">बोलें या लिखें</label>
+<textarea id="voiceText" rows="3" placeholder="आज 200 रुपये का चिकन खरीदा"></textarea>
+<div class="actions"><button type="button" id="voiceStart">🎙️ Speak</button><button type="button" class="secondary" id="voiceParse">Details निकालें</button><span class="status" id="voiceStatus" aria-live="polite"></span></div>
+<div class="row">
+<div><label for="voiceAmount">Amount (₹)</label><input id="voiceAmount" type="number" min="0.01" step="0.01" placeholder="200"></div>
+<div><label for="voiceCategory">Category</label><select id="voiceCategory"><option>Food</option><option>Room Rent</option><option>Travel</option><option>Groceries</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Other</option></select></div>
+</div>
+<div class="row">
+<div><label for="voiceDate">Date</label><input id="voiceDate" type="date"></div>
+<div><label for="voicePayment">Payment</label><select id="voicePayment"><option>Other</option><option>UPI</option><option>Cash</option><option>Card</option><option>Bank</option></select></div>
+</div>
+<label for="voiceDescription">Description</label><input id="voiceDescription" maxlength="300" placeholder="Chicken, rent, groceries...">
+<div class="actions"><button type="button" id="voiceSave">Save expense to PostgreSQL</button><button type="button" class="secondary" id="voiceClear">Clear</button></div>
+<p class="status" id="voiceSaveStatus" aria-live="polite"></p>
+</section>
 <section class="layout"><div class="card"><div class="top"><h2>Transactions</h2><button class="secondary" id="export">Export CSV</button></div><div class="filters"><input id="from" type="date" aria-label="From date"><input id="to" type="date" aria-label="To date"><button id="filter">Filter</button><button class="secondary" id="clear">All</button></div><div id="list" class="empty">Connect to load your expenses.</div></div></section>
 <p class="muted" style="font-size:12px;margin-top:18px">Expenses are stored in your Render PostgreSQL database. Add and query expenses through your configured ChatGPT Action; this dashboard is read-only.</p>
 </main><script>
@@ -33,4 +51,40 @@ $('disconnect').onclick=()=>{key='';expenses=[];$('apiKey').value='';$('today').
 $('filter').onclick=async()=>{try{if(!key)throw Error('Connect first.');status('Loading filtered expenses…');const e=await api('/api/expenses'+query());expenses=e.expenses||[];render();status(expenses.length+' expense records loaded.')}catch(e){status(e.message,true)}};
 $('clear').onclick=async()=>{$('from').value='';$('to').value='';if(key)try{const e=await api('/api/expenses');expenses=e.expenses||[];render();status(expenses.length+' expense records loaded.')}catch(e){status(e.message,true)}};
 $('export').onclick=()=>{const rows=[['Date','Amount','Category','Description','Payment'],...expenses.map(x=>[String(x.date).slice(0,10),x.amount,x.category,x.description,x.payment])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.href=u;a.download='expenses.csv';a.click();URL.revokeObjectURL(u)};
+
+const todayLocal=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+$('voiceDate').value=todayLocal();
+function voiceStatus(message,error=false){$('voiceStatus').textContent=message;$('voiceStatus').className='status'+(error?' error':'')}
+function parseVoiceExpense(){
+ const t=$('voiceText').value.trim();if(!t){voiceStatus('पहले बोलें या लिखें।',true);return}
+ const m=t.match(/(?:₹|rs\\.?\\s*|inr\\s*)?([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/i);
+ $('voiceAmount').value=m?m[1].replace(/,/g,''):'';
+ const s=t.toLowerCase();let c='Other';
+ if(/room\\s*rent|rent|किराया|मकान/.test(s))c='Room Rent';
+ else if(/chicken|paneer|food|lunch|dinner|breakfast|restaurant|दूध|दाल|खाना|चिकन|पनीर|नाश्ता/.test(s))c='Food';
+ else if(/grocery|groceries|सब्जी|किराना|राशन/.test(s))c='Groceries';
+ else if(/uber|ola|auto|cab|petrol|fuel|travel|bus|train|यात्रा|पेट्रोल/.test(s))c='Travel';
+ else if(/shopping|shirt|shoes|खरीदारी/.test(s))c='Shopping';
+ else if(/electricity|बिजली|bill|recharge|internet/.test(s))c='Bills';
+ else if(/medicine|doctor|hospital|दवाई|दवा/.test(s))c='Health';
+ $('voiceCategory').value=c;$('voiceDescription').value=t.slice(0,300);
+ voiceStatus(m?'Details अनुमानित हैं—save से पहले जाँचें।':'Amount नहीं मिला; manually भरें।');
+}
+$('voiceParse').onclick=parseVoiceExpense;
+$('voiceClear').onclick=()=>{$('voiceText').value='';$('voiceAmount').value='';$('voiceDescription').value='';$('voiceCategory').value='Food';$('voiceDate').value=todayLocal();$('voicePayment').value='Other';$('voiceSaveStatus').textContent='';voiceStatus('')};
+$('voiceSave').onclick=async()=>{
+ if(!key){$('voiceSaveStatus').textContent='पहले ऊपर API key से connect करें।';return}
+ const amount=Number($('voiceAmount').value),category=$('voiceCategory').value,date=$('voiceDate').value;
+ const description=$('voiceDescription').value.trim(),payment=$('voicePayment').value;
+ if(!(amount>0)||!date){$('voiceSaveStatus').textContent='सही amount और date भरें।';return}
+ if(!confirm(money(amount)+' · '+category+' · '+date+'\\nक्या इसे PostgreSQL में save करना है?'))return;
+ $('voiceSave').disabled=true;
+ try{const r=await fetch(API+'/api/expenses',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key},body:JSON.stringify({amount,category,date,description,payment})});let data={};try{data=await r.json()}catch{}if(!r.ok)throw Error(data.error||'Save failed ('+r.status+')');
+ $('voiceSaveStatus').textContent='Saved successfully · '+money(data.expense.amount)+' · '+data.expense.category;
+ $('voiceText').value='';$('voiceAmount').value='';$('voiceDescription').value='';await load();
+ }catch(e){$('voiceSaveStatus').textContent=e.message}finally{$('voiceSave').disabled=false}
+};
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(Speech){const rec=new Speech();rec.lang='hi-IN';rec.interimResults=false;rec.maxAlternatives=1;$('voiceStart').onclick=()=>{try{rec.start();voiceStatus('सुन रहा हूँ…')}catch(e){voiceStatus('Mic busy है; फिर try करें।',true)}};rec.onresult=e=>{$('voiceText').value=e.results[0][0].transcript;parseVoiceExpense()};rec.onerror=e=>voiceStatus('Voice error: '+e.error+'. Text लिख सकते हैं।',true)}
+else{$('voiceStart').disabled=true;voiceStatus('इस browser में speech recognition नहीं है; text लिखें।')}
 </script></body></html>
