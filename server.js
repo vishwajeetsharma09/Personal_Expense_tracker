@@ -75,8 +75,16 @@ app.get('/api/summary', async (_req,res) => {
   } catch(e){console.error(e);res.status(500).json({error:'Could not load summary'});}
 });
 app.use((err,_req,res,_next)=>{console.error(err);res.status(400).json({error:'Invalid request'});});
-const port=process.env.PORT||10000;
-pool.query(`CREATE TABLE IF NOT EXISTS expenses (
+const port=Number(process.env.PORT)||10000;
+
+// Start listening immediately so Render can detect the web-service port even
+// while PostgreSQL is temporarily unavailable. Database readiness is reported
+// separately by /health; expense endpoints will return an error until DB works.
+const server = app.listen(port, '0.0.0.0', () => {
+  console.log('Expense API listening on ' + port);
+});
+
+const schemaSql = `CREATE TABLE IF NOT EXISTS expenses (
   id BIGSERIAL PRIMARY KEY,
   amount NUMERIC(12,2) NOT NULL CHECK(amount>0),
   category TEXT NOT NULL,
@@ -84,4 +92,26 @@ pool.query(`CREATE TABLE IF NOT EXISTS expenses (
   expense_date DATE NOT NULL,
   payment TEXT NOT NULL DEFAULT 'Other',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-)`).then(()=>app.listen(port,()=>console.log('Expense API listening on '+port))).catch(e=>{console.error('Database initialization failed',e);process.exit(1);});
+)`;
+
+async function initializeDatabase() {
+  try {
+    if (!process.env.DATABASE_URL) {
+      throw new Error('DATABASE_URL is not configured');
+    }
+    await pool.query(schemaSql);
+    console.log('PostgreSQL connected and expenses table is ready');
+  } catch (e) {
+    // Never log DATABASE_URL or credentials.
+    let host = 'unavailable';
+    try { host = new URL(process.env.DATABASE_URL).hostname; } catch {}
+    console.error('Database initialization failed; host=' + host + '; code=' + (e.code || 'CONFIG_ERROR'));
+    setTimeout(initializeDatabase, 30000).unref();
+  }
+}
+
+initializeDatabase();
+
+process.on('SIGTERM', () => {
+  server.close(() => pool.end().finally(() => process.exit(0)));
+});
